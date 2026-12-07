@@ -43,14 +43,14 @@ uv run streamlit run src/segment_extractor/main.py
 | ![Input Image](imgs/smile.jpg) | ![Segment Extractor UI](imgs/examples/segment_extractor.png) | ![Extracted Segments](imgs/examples/segments.png) |
 
 ## Modelling
-We model a 3-DOF RRT SCARA arm ($R_z(q_1)\,T_x(a_1)\,R_z(q_2)\,T_x(a_2)\,T_z(q_3)$) in `ScaraKinematics` with forward kinematics $p(q)$ and Jacobian $J(q) = \partial p / \partial q$:
+We model a 3-DOF RRT SCARA arm with kinematic chain $R_z(q_1) T_x(a_1) R_z(q_2) T_x(a_2) T_z(q_3)$ in `ScaraKinematics`, with forward kinematics $p(q)$ and Jacobian $J(q) = \partial p / \partial q$:
 
 ```math
 p(q) = \begin{bmatrix} a_1\cos(q_1) + a_2\cos(q_1 + q_2) \\ a_1\sin(q_1) + a_2\sin(q_1 + q_2) \\ q_3 \end{bmatrix}, \quad
 J(q) = \begin{bmatrix} -a_1\sin(q_1) - a_2\sin(q_1+q_2) & -a_2\sin(q_1+q_2) & 0 \\ a_1\cos(q_1) + a_2\cos(q_1+q_2) & a_2\cos(q_1+q_2) & 0 \\ 0 & 0 & 1 \end{bmatrix}
 ```
 
-Near kinematic singularities ($|\det(J)| = a_1 a_2 |\sin(q_2)| \approx 0$), `get_j_inv` switches from `inv(J)` to Damped Least Squares $J^T(J J^T + \lambda^2 I)^{-1}$ to prevent exploding joint velocities.
+Near kinematic singularities, where $|\det(J)| = a_1 a_2 |\sin(q_2)| \approx 0$, `get_j_inv` switches from `inv(J)` to Damped Least Squares $J^T(J J^T + \lambda^2 I)^{-1}$ to prevent exploding joint velocities.
 
 ## Simulation
 `ScaraSimulator` exposes a headless `reset` / `step` loop decoupled from rendering, paired with `CartesianVelocityController` and `Drawer` to log tracking error and manipulability metrics. Run either the Pygame demo or headless benchmark on `data/smile.json`:
