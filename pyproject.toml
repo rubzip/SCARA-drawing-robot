@@ -1,0 +1,20 @@
+[project]
+name = "scara-drawing-robot"
+version = "0.1.0"
+description = "Modular 3-DOF SCARA drawing robot pipeline: CV edge extraction, TSP path planning, kinematics, and headless simulation."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "opencv-python-headless>=5.1.0.95",
+    "pygame>=2.6.1",
+    "scipy>=1.18.1",
+    "streamlit>=1.68.0",
+    "sympy>=1.14.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
