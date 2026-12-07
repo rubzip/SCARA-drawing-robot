@@ -1,8 +1,0 @@
-numpy
-opencv-python
-opencv-python-headless
-matplotlib
-scipy
-sympy
-streamlit
-pygame
