@@ -26,7 +26,10 @@ Raw pixel chains contain redundant points, so we apply the Ramer-Douglas-Peucker
 
 ### Sorting & Salesman problem
 To minimize pen-up air travel between strokes, ordering is treated as a Traveling Salesman Problem solved with a greedy nearest-neighbor heuristic (`PathGenerator.sort_segments`). Each next stroke can also be reversed (`allow_reverse=True`) if its endpoint is closer than its start:
-$$d_{\text{next}} = \min\!\left(\|p_{\text{curr}} - s_j\|_2,\; \|p_{\text{curr}} - e_j\|_2\right)$$
+
+```math
+d_{\text{next}} = \min\!\left(\|p_{\text{curr}} - s_j\|_2,\; \|p_{\text{curr}} - e_j\|_2\right)
+```
 
 ### GUI
 It could be done just using a script, but I considered that having a simple GUI would make more efficent the iteration process until finetuning the parameters in edge extraction. It was done with `Streamlit`. Upload an image (e.g., `imgs/smile.jpg`), tune the thresholds, and download `segments.json`:
@@ -41,7 +44,12 @@ uv run streamlit run src/segment_extractor/main.py
 
 ## Modelling
 We model a 3-DOF RRT SCARA arm ($R_z(q_1)\,T_x(a_1)\,R_z(q_2)\,T_x(a_2)\,T_z(q_3)$) in `ScaraKinematics` with forward kinematics $p(q)$ and Jacobian $J(q) = \partial p / \partial q$:
-$$p(q) = \begin{bmatrix} a_1\cos(q_1) + a_2\cos(q_1 + q_2) \\ a_1\sin(q_1) + a_2\sin(q_1 + q_2) \\ q_3 \end{bmatrix}, \quad J(q) = \begin{bmatrix} -a_1\sin(q_1) - a_2\sin(q_1+q_2) & -a_2\sin(q_1+q_2) & 0 \\ a_1\cos(q_1) + a_2\cos(q_1+q_2) & a_2\cos(q_1+q_2) & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+```math
+p(q) = \begin{bmatrix} a_1\cos(q_1) + a_2\cos(q_1 + q_2) \\ a_1\sin(q_1) + a_2\sin(q_1 + q_2) \\ q_3 \end{bmatrix}, \quad
+J(q) = \begin{bmatrix} -a_1\sin(q_1) - a_2\sin(q_1+q_2) & -a_2\sin(q_1+q_2) & 0 \\ a_1\cos(q_1) + a_2\cos(q_1+q_2) & a_2\cos(q_1+q_2) & 0 \\ 0 & 0 & 1 \end{bmatrix}
+```
+
 Near kinematic singularities ($|\det(J)| = a_1 a_2 |\sin(q_2)| \approx 0$), `get_j_inv` switches from `inv(J)` to Damped Least Squares $J^T(J J^T + \lambda^2 I)^{-1}$ to prevent exploding joint velocities.
 
 ## Simulation
